@@ -67,3 +67,8 @@ fi
 if command -v kpis >/dev/null 2>&1; then
   kpis
 fi
+
+# Reminder of when the system was last upgraded
+if command -v lastupdate >/dev/null 2>&1; then
+  lastupdate
+fi

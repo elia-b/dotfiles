@@ -1,0 +1,37 @@
+#!/bin/bash
+# Show when the last full system upgrade (pacman/paru -Syu) was started,
+# based on /var/log/pacman.log. Shown at the start of each terminal (.bashrc).
+#
+# Colors: green within 1 week, yellow within 2 weeks,
+#         orange within 3 weeks, red from the 4th week on.
+
+source "$(dirname "$(realpath "$0")")/../bash/colors.sh"
+
+LOG=/var/log/pacman.log
+
+[[ -r "$LOG" ]] || exit 0
+
+# Most recent line like: [2026-11-23T10:35:14+0100] [PACMAN] starting full system upgrade
+line=$(tac "$LOG" | grep -m1 'starting full system upgrade')
+if [[ -z "$line" ]]; then
+    echo -e "${YELLOW}󰏗 No full system upgrade found in $LOG${RESET}"
+    exit 0
+fi
+
+stamp=${line:1:24}
+then_s=$(date -d "$stamp" +%s) || exit 0
+days=$(( ($(date +%s) - then_s) / 86400 ))
+
+case $days in
+    0) ago="today" ;;
+    1) ago="yesterday" ;;
+    *) ago="$days days ago" ;;
+esac
+
+if   (( days <= 7 ));  then color=$GREEN
+elif (( days <= 14 )); then color=$YELLOW
+elif (( days <= 21 )); then color=$THM_ORANGE
+else                        color=$RED
+fi
+
+echo -e "${color}󰏗 Last system upgrade: $(date -d "$stamp" '+%a %d %b %H:%M') ($ago)${RESET}"
