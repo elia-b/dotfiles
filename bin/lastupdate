@@ -20,13 +20,7 @@ fi
 
 stamp=${line:1:24}
 then_s=$(date -d "$stamp" +%s) || exit 0
-days=$(( ($(date +%s) - then_s) / 86400 ))
-
-case $days in
-    0) ago="today" ;;
-    1) ago="yesterday" ;;
-    *) ago="$days days ago" ;;
-esac
+days=$(( ($(date +%s) - then_s) / 86400 ))  # only used for the color
 
 if   (( days <= 7 ));  then color=$GREEN
 elif (( days <= 14 )); then color=$YELLOW
@@ -34,4 +28,4 @@ elif (( days <= 21 )); then color=$THM_ORANGE
 else                        color=$RED
 fi
 
-echo -e "${color}󰏗 Last system upgrade: $(date -d "$stamp" '+%a %d %b %H:%M') ($ago)${RESET}"
+echo -e "${color}󰏗 Last system upgrade: $(date -d "$stamp" '+%a %d %b %H:%M')${RESET}"
